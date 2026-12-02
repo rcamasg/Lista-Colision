@@ -1166,6 +1166,7 @@ function renderHistorial(){
           <div style="font-size:16px;font-weight:700;color:#c0392b">${fmt(cot.total)}</div>
           <div style="font-size:11px;color:#888">${cot.fecha}</div>
           <div style="font-size:11px;color:#888">${cot.items.length} artículo${cot.items.length!==1?"s":""}</div>
+          <div style="font-size:11px;margin-top:2px;color:#1b7a3d;font-weight:600" title="Existencias al ${INV_FECHA}">📦 ${exResumenCot(cot)}</div>
         </div>
       </div>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -1177,6 +1178,26 @@ function renderHistorial(){
     </div>`).join("");
 }
 
+function exItemEstado(item){
+  let t=null;try{t=invTot(item.codigo);}catch(e){}
+  const q=Number(item.qty)||1;
+  if(t===null||t<=0)return{t:0,k:"no"};
+  return t>=q?{t:t,k:"ok"}:{t:t,k:"parcial"};
+}
+function exItemCell(item){
+  const e=exItemEstado(item);
+  const col=e.k==="ok"?"#1b7a3d":e.k==="parcial"?"#e67e22":"#c0392b";
+  const txt=e.k==="ok"?e.t+" disp.":e.k==="parcial"?e.t+" (parcial)":"Agotado";
+  return '<td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:center;font-size:10px;font-weight:700;color:'+col+'" title="Existencia al '+INV_FECHA+'">'+txt+'</td>';
+}
+function exResumenCot(cot){
+  let ok=0,par=0,no=0;
+  cot.items.forEach(it=>{const e=exItemEstado(it);if(e.k==="ok")ok++;else if(e.k==="parcial")par++;else no++;});
+  let s=ok+" de "+cot.items.length+" con existencia completa";
+  if(par)s+=", "+par+" parcial"+(par>1?"es":"");
+  if(no)s+=", "+no+" agotado"+(no>1?"s":"");
+  return s;
+}
 function verDetalleCot(i){
   const cot=getHistorial()[i];
   const iva=cot.iva||cot.total*0.16/1.16;
@@ -1191,6 +1212,7 @@ function verDetalleCot(i){
       <td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:right;font-size:11px;white-space:nowrap">${fmt(item.precioUnit)}</td>
       <td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:right;font-weight:700;font-size:11px;white-space:nowrap">${fmt(item.subtotal)}</td>
       <td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:center;font-size:10px;color:${sc};font-weight:600">${stLbl(item.status)}</td>
+      ${exItemCell(item)}
     </tr>`;
   }).join("");
   document.getElementById("modal-detalle-content").innerHTML=`
@@ -1200,6 +1222,7 @@ function verDetalleCot(i){
       <div style="font-size:10px;color:#888;margin-top:3px">Vendedor</div><div style="font-size:12px">${cot.vendedor}</div>
       <div style="font-size:10px;color:#888;margin-top:3px">Fecha</div><div style="font-size:12px">${cot.fecha}</div>
     </div>
+    <div style="font-size:12px;margin-bottom:8px;padding:6px 10px;background:#f1f8f3;border-radius:6px;color:#1b5e20">📦 ${exResumenCot(cot)} <span style="color:#777;font-size:10px">(existencias al ${INV_FECHA})</span></div>
     <div style="overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;font-size:11px;min-width:500px">
       <thead><tr style="background:#c0392b;color:white">
@@ -1210,6 +1233,7 @@ function verDetalleCot(i){
         <th style="padding:5px 6px;text-align:right;width:13%">P. Unit.</th>
         <th style="padding:5px 6px;text-align:right;width:13%">Importe</th>
         <th style="padding:5px 6px;text-align:center;width:10%">Estado</th>
+        <th style="padding:5px 6px;text-align:center;width:12%" title="Existencia actual en todos los almacenes">Existencia hoy</th>
       </tr></thead><tbody>${rows}</tbody>
     </table>
     </div>
