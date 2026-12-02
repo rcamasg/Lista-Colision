@@ -1188,7 +1188,8 @@ function exItemCell(item){
   const e=exItemEstado(item);
   const col=e.k==="ok"?"#1b7a3d":e.k==="parcial"?"#e67e22":"#c0392b";
   const txt=e.k==="ok"?e.t+" disp.":e.k==="parcial"?e.t+" (parcial)":"Agotado";
-  return '<td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:center;font-size:10px;font-weight:700;color:'+col+'" title="Existencia al '+INV_FECHA+'">'+txt+'</td>';
+  if(e.k==="no")return '<td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:center;font-size:10px;font-weight:700;color:'+col+'" title="Sin existencia al '+INV_FECHA+'">'+txt+'</td>';
+  return '<td style="padding:4px 6px;border-bottom:1px solid #eee;text-align:center;font-size:10px;font-weight:700;color:'+col+'"><span onclick="invDetalle(this,event)" data-cod="'+String(item.codigo).replace(/"/g,"&quot;")+'" title="Toca para ver en qu\u00e9 almac\u00e9n est\u00e1 (al '+INV_FECHA+')" style="cursor:pointer;text-decoration:underline dotted">'+txt+'</span></td>';
 }
 function exResumenCot(cot){
   let ok=0,par=0,no=0;
